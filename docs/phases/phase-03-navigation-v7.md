@@ -32,6 +32,7 @@ Official guide if anything is unclear: https://reactnavigation.org/docs/upgradin
 ```bash
 npm install @react-navigation/native@^7 @react-navigation/stack@^7 @react-navigation/bottom-tabs@^7
 npx expo install react-native-screens react-native-safe-area-context react-native-gesture-handler
+npx expo install @expo/vector-icons expo-font   # found while executing: NOT bundled with expo 58; expo-font is its peer
 ```
 
 (The second command is a no-op if phase 2 already pinned them; it makes sure they match.)

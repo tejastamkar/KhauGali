@@ -11,79 +11,78 @@ import {
 import HotelReview from "./HotelReview";
 import { Users } from "../../Data/UserData";
 import { UserReview } from "./UserReview";
-import Animated from "react-native-reanimated";
-import BottomSheet from "reanimated-bottom-sheet";
+import BottomSheet, {
+  BottomSheetView,
+  BottomSheetBackdrop,
+} from "@gorhom/bottom-sheet";
 import { Popcont, headerPil } from "./AddReviewScreen";
 
 const { width, height } = Dimensions.get("window");
 export function ReviewScreen({ route }) {
   const { item } = route.params;
-  bs = React.createRef();
-  fall = new Animated.Value(1);
+  const sheetRef = React.useRef(null);
+  const snapPoints = React.useMemo(() => [350, 800], []);
+  const renderBackdrop = React.useCallback(
+    (props) => (
+      <BottomSheetBackdrop
+        {...props}
+        appearsOnIndex={0}
+        disappearsOnIndex={-1}
+        opacity={0.9}
+      />
+    ),
+    []
+  );
 
   return (
-    <>
-      <BottomSheet
-        ref={bs}
-        snapPoints={[0, 350, 800]}
-        initialSnap={0}
-        renderContent={Popcont}
-        // ListFooterComponent={Popcont}
-        renderHeader={headerPil}
-        callbackNode={fall}
-        enabledGestureInteraction={true}
+    <View style={{ flex: 1 }}>
+      <FlatList
+        style={{ backgroundColor: "#fff", height: "100%" }}
+        ListHeaderComponent={
+          <View style={styles.cardView}>
+            <Image style={styles.image} source={{ uri: item.url }} />
+          </View>
+        }
+        ListFooterComponent={
+          <>
+            <HotelReview item={item} />
+            <View
+              style={{
+                width: "100%",
+                height: 1,
+                backgroundColor: "black",
+                marginBottom: 20,
+                marginTop: 20,
+              }}
+            />
+            <View style={styles.RowView}>
+              <Text style={styles.header}>UserReview</Text>
+              <TouchableOpacity
+                onPress={() => sheetRef.current?.snapToIndex(0)}
+                style={styles.ReviewBtn}
+              >
+                <Text style={{ color: "#fff", alignSelf: "center", top: 7 }}>
+                  Review
+                </Text>
+              </TouchableOpacity>
+            </View>
+            <UserReview data={Users} />
+          </>
+        }
       />
-      <Animated.View
-        style={{
-          opacity: Animated.add(0.1, Animated.multiply(fall, 1.0)),
-          backgroundColor: "black",
-        }}
+      <BottomSheet
+        ref={sheetRef}
+        index={-1}
+        snapPoints={snapPoints}
+        enablePanDownToClose
+        handleComponent={headerPil}
+        backdropComponent={renderBackdrop}
       >
-        <FlatList
-          style={{ backgroundColor: "#fff", height: "100%" }}
-          ListHeaderComponent={
-            <>
-              <View style={styles.cardView}>
-                <Image style={styles.image} source={{ uri: item.url }} />
-              </View>
-            </>
-          }
-          ListFooterComponent={
-            <>
-              <HotelReview item={item} />
-              <View
-                style={{
-                  width: "100%",
-                  height: 1,
-                  backgroundColor: "black",
-                  marginBottom: 20,
-                  marginTop: 20,
-                }}
-              />
-              <View style={styles.RowView}>
-                <Text style={styles.header}>UserReview</Text>
-                <TouchableOpacity
-                  onPress={() => bs.current.snapTo(1)}
-                  style={styles.ReviewBtn}
-                >
-                  <Text
-                    style={{
-                      color: "#fff",
-                      alignSelf: "center",
-                      top: 7,
-                    }}
-                  >
-                    Review
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              <UserReview data={Users} />
-            </>
-          }
-        />
-      </Animated.View>
-    </>
+        <BottomSheetView>
+          <Popcont />
+        </BottomSheetView>
+      </BottomSheet>
+    </View>
   );
 }
 

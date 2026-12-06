@@ -5,7 +5,9 @@
     "version": "1.0.0",
     "description": "testing app by tejas:\nadded the login and signup page",
     "icon": "./Images/logo/Logo.png",
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "bundleIdentifier": "com.tejasdev26.khaugalli"
     },
@@ -40,7 +42,8 @@
           "isAccessMediaLocationEnabled": false
         }
       ],
-      "expo-video"
+      "expo-video",
+      "expo-font"
     ]
   }
 }

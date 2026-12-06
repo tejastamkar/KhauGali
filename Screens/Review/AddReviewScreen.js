@@ -8,8 +8,10 @@ import {
   Image,
   KeyboardAvoidingView,
 } from "react-native";
+import { useBottomSheet } from "@gorhom/bottom-sheet";
 
 function ReViewCont() {
+  const { close } = useBottomSheet();
   const [text, setText] = useState("");
   const [rate, setRate] = useState(2);
   const [maxRate, setMaxRate] = useState([1, 2, 3, 4, 5]);
@@ -79,7 +81,7 @@ function ReViewCont() {
       </TouchableOpacity>
       <TouchableOpacity
         style={styles.panelButton}
-        onPress={() => bs.current.snapTo(0)}
+        onPress={() => close()}
       >
         <Text style={styles.panelButtonTitle}>Cancel</Text>
       </TouchableOpacity>
