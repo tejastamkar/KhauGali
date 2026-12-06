@@ -25,6 +25,10 @@ Docs: https://docs.expo.dev/versions/latest/sdk/camera/ and
 https://docs.expo.dev/versions/latest/sdk/media-library/ — if a function name below does
 not exist in the SDK 58 docs, use the documented equivalent and note it.
 
+**SDK 58 note (found while executing):** the default `expo-media-library` import now exposes a
+new class-based API and its old function names throw at runtime. The old functions used below
+live in `expo-media-library/legacy`, so that is the import used.
+
 ## Steps
 
 ### 1. Replace the whole file `NavBar/Screen/Camerapage.js` with
@@ -40,7 +44,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import * as MediaLibrary from "expo-media-library";
+import * as MediaLibrary from "expo-media-library/legacy";
 
 const { width, height } = Dimensions.get("window");
 
