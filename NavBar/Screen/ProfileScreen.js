@@ -13,15 +13,13 @@ import { auth } from "../../firebase";
 import { signOut } from 'firebase/auth'
 
 const { width, height } = Dimensions.get("window");
-export default function ProfileScreen({ navgiation }) {
+export default function ProfileScreen() {
   const navigation = useNavigation();
 
   const Logout = () => {
-    signOut(auth).then(
-      navigation.navigate("login")
-    ).catch((e) => {
-      alert(e.message)
-    })
+    signOut(auth)
+      .then(() => navigation.getParent()?.replace("login"))
+      .catch((e) => alert(e.message));
   }
   return (
     <View style={{ flex: 1, backgroundColor: "#fff" }}>

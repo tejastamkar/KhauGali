@@ -54,7 +54,7 @@ export default function SignUpScreen() {
                     <Text style={styles.buttonText}>SignUp</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                    onPress={() => navigation.navigate("login")}
+                    onPress={() => navigation.popTo("login")}
                     style={[styles.button, styles.buttonOutline]}
                 >
                     <Text style={styles.buttonOutlineText}>Login</Text>

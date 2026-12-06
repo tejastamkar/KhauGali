@@ -1,9 +1,9 @@
 import * as React from "react";
-import { View, Text, Button } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator } from "@react-navigation/stack";
-import Ionicons from "react-native-vector-icons/Ionicons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import HomeScreen from "./Screen/HomeScreen";
 import ProfileScreen from "./Screen/ProfileScreen";
 import ReelScreen from "./Screen/ReelScreen";
@@ -42,10 +42,11 @@ function NavBar() {
         }}
       />
       <Tab.Screen
-        options={{ headerTitleAlign: "center", title: "Shots" }}
         name={Reel}
         component={ReelScreen}
         options={{
+          headerTitleAlign: "center",
+          title: "Shots",
           tabBarActiveTintColor: "#933FB6",
           tabBarInactiveTintColor: "gray",
         }}
@@ -93,34 +94,44 @@ const screenSetting = ({ route }) => ({
 
 function MainContainer() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName="login">
-        <Stack.Screen name='login' options={{ headerShown: false }} component={LoginScreen} />
-        <Stack.Screen name='Signup' options={{ headerShown: false }} component={SignUpScreen} />
-        <Stack.Screen
-          options={{ headerShown: false }}
-          name="home"
-          component={NavBar}
-        />
-        <Stack.Screen name="Review" component={ReviewScreen} />
-        <Stack.Screen
-          name="Camera"
-          component={CameraScreen}
-          options={{
-            headerStatusBarHeight: 20,
-          }}
-        />
-        <Stack.Screen
-          name="shot"
-          options={{
-            headerTransparent: true,
-            headerTintColor: "#fff",
-            headerStatusBarHeight: 10,
-          }}
-          component={ShotsScreen}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <NavigationContainer>
+        <Stack.Navigator initialRouteName="login">
+          <Stack.Screen
+            name="login"
+            options={{ headerShown: false }}
+            component={LoginScreen}
+          />
+          <Stack.Screen
+            name="Signup"
+            options={{ headerShown: false }}
+            component={SignUpScreen}
+          />
+          <Stack.Screen
+            options={{ headerShown: false }}
+            name="home"
+            component={NavBar}
+          />
+          <Stack.Screen name="Review" component={ReviewScreen} />
+          <Stack.Screen
+            name="Camera"
+            component={CameraScreen}
+            options={{
+              headerStatusBarHeight: 20,
+            }}
+          />
+          <Stack.Screen
+            name="shot"
+            options={{
+              headerTransparent: true,
+              headerTintColor: "#fff",
+              headerStatusBarHeight: 10,
+            }}
+            component={ShotsScreen}
+          />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </GestureHandlerRootView>
   );
 }
 
