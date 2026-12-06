@@ -11,7 +11,6 @@ import NotiflyScreen from "./Screen/NotiflyScreen";
 import { ReviewScreen } from "../Screens/Review/ReviewScreen";
 import { ShotsScreen } from "../Screens/ShotWin";
 import { CameraScreen } from "../NavBar/Screen/Camerapage";
-import { TabBar } from "react-native-tab-view";
 import { Homeheader, CameraBtn } from "../Components/header";
 import LoginScreen from "../Screens/LoginScreen";
 import SignUpScreen from "../Screens/SignUpScreen";
