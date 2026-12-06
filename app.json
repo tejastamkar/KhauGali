@@ -3,24 +3,44 @@
     "name": "khaugalli",
     "slug": "khaugalli",
     "version": "1.0.0",
-    "assetBundlePatterns": [
-      "**/*"
-    ],
     "description": "testing app by tejas:\nadded the login and signup page",
+    "icon": "./Images/logo/Logo.png",
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "bundleIdentifier": "com.tejasdev26.khaugalli"
     },
-    "splash": {
-      "image": "./Images/logo/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#fff"
-    },
-    "icon": "./Images/logo/Logo.jpg",
     "android": {
       "package": "com.tejasdev26.khaugalli",
       "googleServicesFile": "./google-services.json",
       "softwareKeyboardLayoutMode": "pan"
-    }
-  },
-  "name": "khauGalli "
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./Images/logo/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "KhauGali uses the camera to take food photos.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "KhauGali saves your food photos to your library.",
+          "savePhotosPermission": "KhauGali saves your food photos to your library.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      "expo-video"
+    ]
+  }
 }
