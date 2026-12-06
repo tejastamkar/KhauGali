@@ -7,22 +7,23 @@ import {
   FlatList,
   Text,
 } from "react-native";
-import { Video } from "expo-av";
+import { useVideoPlayer, VideoView } from "expo-video";
 
 const { width, height } = Dimensions.get("window");
 
 export function ShotsScreen({ route }) {
   const { data } = route.params;
+  const player = useVideoPlayer(data.url, (p) => {
+    p.loop = true;
+    p.muted = false;
+    p.play();
+  });
   return (
-    <View>
-      <Video
-        source={data.url}
-        rate={1.0}
-        volume={1.0}
-        isMuted={false}
-        resizeMode="cover"
-        shouldPlay
-        isLooping
+    <View style={{ flex: 1 }}>
+      <VideoView
+        player={player}
+        contentFit="cover"
+        nativeControls={false}
         style={styles.Video}
       />
       <View style={styles.textView}>

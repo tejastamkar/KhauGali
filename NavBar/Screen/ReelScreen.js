@@ -10,27 +10,28 @@ import {
   Image,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { Video } from "expo-av";
+import { useVideoPlayer, VideoView } from "expo-video";
 import { reels } from "../../Data/reels";
 
 const { width, heigth } = Dimensions.get("window");
 const numcol = 2;
 const Reels = ({ data }) => {
   const navigation = useNavigation();
+  const player = useVideoPlayer(data.url, (p) => {
+    p.loop = true;
+    p.muted = true;
+    p.play();
+  });
   return (
     <View styles={{ flex: 1 }}>
       <TouchableOpacity
         style={styles.card}
         onPress={() => navigation.navigate("shot", { data })}
       >
-        <Video
-          source={data.url}
-          rate={1.0}
-          volume={1.0}
-          isMuted={true}
-          resizeMode="cover"
-          shouldPlay
-          isLooping
+        <VideoView
+          player={player}
+          contentFit="cover"
+          nativeControls={false}
           style={styles.cardImage}
         />
         <View style={styles.textView}>
@@ -89,7 +90,6 @@ const styles = StyleSheet.create({
     width: 190,
     height: 300,
     borderRadius: 17,
-    resizeMode: "cover",
     shadowOpacity: 1,
     shadowOffset: { width: 0.5, height: 0.5 },
   },
