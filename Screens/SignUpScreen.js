@@ -4,7 +4,7 @@ import { auth } from '../firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useNavigation } from '@react-navigation/native';
 import { db } from '../firebase';
-import { addDoc, collection } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 
 export default function SignUpScreen() {
     const [email, setEmail] = useState('')
@@ -13,15 +13,10 @@ export default function SignUpScreen() {
 
     const handleSignUp = () => {
         createUserWithEmailAndPassword(auth, email, password)
-            .then(userCredentials => {
-                const user = userCredentials.user;
-                console.log('Registered with:', user.email);
-            })
+            .then(({ user }) =>
+                setDoc(doc(db, "Users", user.uid), { email: user.email })
+            )
             .catch(error => alert(error.message))
-        addDoc(collection(db, "Users"), {
-            email: email,
-            password: password,
-        })
     }
     return (
         <KeyboardAvoidingView

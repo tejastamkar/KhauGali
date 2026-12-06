@@ -1,14 +1,14 @@
-// // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getFirestore } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import { initializeApp, getApps, getApp } from "firebase/app";
+import { getFirestore } from "firebase/firestore";
+import {
+  initializeAuth,
+  getAuth,
+  getReactNativePersistence,
+} from "firebase/auth";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// // import { getAnalytics } from "firebase/analytics";
-// // TODO: Add SDKs for Firebase products that you want to use
-// // https://firebase.google.com/docs/web/setup#available-libraries
-
-// // Your web app's Firebase configuration
-// // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+// Firebase web config. These values are public identifiers, not secrets;
+// access is controlled by Firestore security rules and Auth settings.
 const firebaseConfig = {
   apiKey: "AIzaSyA-JvJBWay5kd1n37M-QDN9auNERM6kq84",
   authDomain: "test-5320e.firebaseapp.com",
@@ -19,21 +19,18 @@ const firebaseConfig = {
   measurementId: "G-43ZWXVDQ8Z",
 };
 
-// // Initialize Firebase
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
-export const auth = getAuth();
-// export const auth = Firebase.auth();
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-// export function getCard(data) {
-//   db.collection("Hotel")
-//     .get()
-//     .then((querySnapshot) => {
-//       querySnapshot.forEach((doc) => {
-//         data.push(doc.data());
-//         //TODO ADD user name in doc.name every time user is created.
-//       });
-//     });
-//   console.log(data);
-//   return data;
-// }
+function createAuth() {
+  try {
+    return initializeAuth(app, {
+      persistence: getReactNativePersistence(AsyncStorage),
+    });
+  } catch {
+    // Fast Refresh re-runs this module; auth is already initialized then.
+    return getAuth(app);
+  }
+}
+
+export const db = getFirestore(app);
+export const auth = createAuth();
