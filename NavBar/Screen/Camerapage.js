@@ -1,101 +1,89 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useRef, useState } from "react";
 import {
   View,
   Text,
+  Image,
   Dimensions,
   StyleSheet,
   TouchableOpacity,
 } from "react-native";
-
-import { Camera } from "expo-camera";
-import * as Permission from "expo-permissions";
+import { CameraView, useCameraPermissions } from "expo-camera";
 import * as MediaLibrary from "expo-media-library";
 
 const { width, height } = Dimensions.get("window");
+
 export function CameraScreen() {
-  const [hasPermission, setHasPermission] = useState(null);
-  const [type, setType] = useState(Camera.Constants.Type.front);
-  const [camera, setcamera] = useState(null);
-  const [image, setimage] = useState(null);
-  const takepic = async () => {
-    // const option = { qualitu: 0.5, base64: true, skipProcessing: false };
+  const [permission, requestPermission] = useCameraPermissions();
+  const [facing, setFacing] = useState("front");
+  const [image, setImage] = useState(null);
+  const cameraRef = useRef(null);
 
-    const data = await camera.takePictureAsync();
-    console.log("working");
-    if (camera) {
-      setimage(data.url);
-      console.log(data.url);
-      //   handlesave(data.url);
-    }
+  const takePic = async () => {
+    if (!cameraRef.current) return;
+    const photo = await cameraRef.current.takePictureAsync();
+    setImage(photo.uri);
+    // handleSave(photo.uri); // saving was disabled before the upgrade too; enable when wanted
   };
-  const handlesave = async (photo) => {
-    const { status } = await Permission.askAsync(Permission.CAMERA);
-    if (status === "granted") {
-      const assert = await MediaLibrary.createAlbumAsync(photo);
-      await MediaLibrary.createAlbumAsync("khaugalli", assert);
-      console.log("its working");
+
+  // Saves a photo into a "khaugalli" album. Not called yet (same as before the upgrade).
+  const handleSave = async (uri) => {
+    const { status } = await MediaLibrary.requestPermissionsAsync();
+    if (status !== "granted") return;
+    const asset = await MediaLibrary.createAssetAsync(uri);
+    const album = await MediaLibrary.getAlbumAsync("khaugalli");
+    if (album) {
+      await MediaLibrary.addAssetsToAlbumAsync([asset], album, false);
     } else {
-      console.log(" Oh u missed the permission");
+      await MediaLibrary.createAlbumAsync("khaugalli", asset, false);
     }
   };
-  useEffect(() => {
-    (async () => {
-      const { status } = await Camera.requestCameraPermissionsAsync();
-      setHasPermission(status === "granted");
-    })();
-  }, []);
 
-  if (hasPermission === null) {
+  if (!permission) {
     return <View />;
   }
-  if (hasPermission === false) {
-    return <Text>No access to camera</Text>;
+  if (!permission.granted) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.msg}>We need camera access to take photos.</Text>
+        <TouchableOpacity onPress={requestPermission}>
+          <Text style={styles.msg}>Grant permission</Text>
+        </TouchableOpacity>
+      </View>
+    );
   }
+
   return (
     <View style={styles.container}>
-      <Camera
-        ref={(ref) => setcamera(ref)}
-        style={styles.camera}
-        type={type}
-        ratio={"4:3"}
-      >
-        <View>
-          <TouchableOpacity style={styles.button1} onPress={() => takepic()}>
-            <Text style={styles.text}> Click </Text>
-          </TouchableOpacity>
-        </View>
-        <View>
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => {
-              setType(
-                type === Camera.Constants.Type.back
-                  ? Camera.Constants.Type.front
-                  : Camera.Constants.Type.back
-              );
-            }}
-          >
-            <Text style={styles.text}> Flip </Text>
-          </TouchableOpacity>
-          {image && <Image source={{ uri: image }} style={{ flex: 1 }} />}
-        </View>
-      </Camera>
+      <CameraView ref={cameraRef} style={styles.camera} facing={facing} />
+      <View style={styles.overlay} pointerEvents="box-none">
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => setFacing((f) => (f === "back" ? "front" : "back"))}
+        >
+          <Text style={styles.text}> Flip </Text>
+        </TouchableOpacity>
+        {image && <Image source={{ uri: image }} style={styles.preview} />}
+        <TouchableOpacity style={styles.button1} onPress={takePic}>
+          <Text style={styles.text}> Click </Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    width: width,
-    backgroundColor: "#000",
-    height: height,
-  },
-  camera: {
-    width: width - 10,
-    alignSelf: "center",
-    height: height - 120,
+  container: { width, height, backgroundColor: "#000" },
+  camera: { width: width - 10, height: height - 120, alignSelf: "center" },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 40,
   },
   button: { width: 100, height: 100, alignSelf: "center" },
-  button1: { width: 100, height: 100, top: height - 200, alignSelf: "center" },
+  button1: { width: 100, height: 100, alignSelf: "center", marginBottom: 80 },
+  preview: { width: 120, height: 160 },
   text: { fontSize: 35 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  msg: { fontSize: 18, marginBottom: 12 },
 });
